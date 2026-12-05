@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lista Despensa Virtual</title>
+    <link rel="stylesheet" href="style.css?v=10">
+    <style>
+        .alerta-cupom-box {
+            width: 100%;
+            max-width: 1200px;
+            margin: 12px auto 0;
+            padding: 12px 16px;
+            background: #451a03;
+            border: 1px solid #f59e0b;
+            border-left: 5px solid #f59e0b;
+            border-radius: 10px;
+            color: #fef3c7;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .alerta-cupom-box.visivel { display: flex; }
+        .alerta-cupom-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-alerta-cupom {
+            background: #f59e0b;
+            color: #1c1917;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .btn-alerta-secundario {
+            background: transparent;
+            color: #fde68a;
+            border: 1px solid #f59e0b;
+            border-radius: 6px;
+            padding: 8px 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .modal-cupom-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 10000;
+        }
+        .modal-cupom-backdrop.aberto { display: flex; }
+        .modal-cupom-card {
+            width: 100%;
+            max-width: 620px;
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 18px;
+            display: grid;
+            gap: 12px;
+        }
+        .modal-cupom-card select,
+        .modal-cupom-card input[type="file"],
+        .modal-cupom-card textarea {
+            width: 100%;
+            background: #0f172a;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 13px;
+        }
+        .modal-cupom-card textarea {
+            min-height: 170px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div style="text-align: center; margin: 10px 0;">
+            <a href="sugestoes.php" style="
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                background-color: #0284c7;
+                color: white;
+                text-decoration: none;
+                padding: 10px 16px;
+                border-radius: 8px;
+                font-weight: bold;
+                font-size: 14px;
+                box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            ">
+                📊 Previsão de Reposição & Médias
+            </a>
+        </div>
+        <h1>🛒 Minha Despensa Virtual</h1>
+        <p>Toque nos itens para adicionar à lista</p>
+        <div class="barra-atalhos-header">
+            <a href="historico.php" class="btn-ir-historico">📋 Ver Listas Salvas (Histórico)</a>
+            <a href="historico_contas.php" class="btn-ir-historico">💰 Contas Pagas</a>
+            <button type="button" id="btn-abrir-modal-cupom-header" class="btn-ir-historico" style="cursor:pointer;">🧾 Registrar Cupom JSON</button>
+        </div>
+    </header>
+
+    <!-- ALERTA PARA REGISTRAR CUPOM FISCAL NA LISTA GERADA -->
+    <div id="alerta-cupom-pendente" class="alerta-cupom-box" role="alert" aria-live="polite">
+        <div>
+            <strong id="alerta-cupom-titulo">🧾 Cupom fiscal pendente</strong>
+            <div id="alerta-cupom-desc" style="font-size: 12px; margin-top: 3px;">
+                Você gerou uma lista de compras. Envie ou cole o JSON do cupom para registrar itens, quantidades e valores.
+            </div>
+        </div>
+        <div class="alerta-cupom-acoes">
+            <button type="button" id="btn-alerta-registrar-cupom" class="btn-alerta-cupom">Registrar JSON do Cupom</button>
+            <button type="button" id="btn-alerta-depois" class="btn-alerta-secundario">Depois</button>
+        </div>
+    </div>
+
+    <!-- SEÇÃO DE SUGESTÕES FLEXÍVEL (SEM BARRA DE ROLAGEM) -->
+    <div style="width: 100%; display: flex; justify-content: center; box-sizing: border-box; padding: 0 16px;">
+        <section id="secao-sugestoes-topo" style="display: none; width: 100%; max-width: 1200px; margin: 12px 0; padding: 12px 16px; background: #1e293b; border: 1px solid #0284c7; border-radius: 10px; box-sizing: border-box;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span style="font-size: 13px; font-weight: bold; color: #38bdf8; display: flex; align-items: center; gap: 6px;">
+                    ⚡ Reposição Sugerida
+                </span>
+                <a href="sugestoes.php" style="font-size: 11px; color: #94a3b8; text-decoration: none; padding: 3px 8px; background: #0f172a; border-radius: 5px; border: 1px solid #334155;">
+                    Ver Médias ➔
+                </a>
+            </div>
+            <div id="grid-sugestoes-topo" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;"></div>
+        </section>
+    </div>
+
+    <div class="layout-container">
+        <main id="container-geral"></main>
+
+        <aside id="modal-carrinho" class="coluna-carrinho">
+            <div class="carrinho-header">
+                <h2>🛒 No Carrinho</h2>
+                <button id="btn-fechar-carrinho">❌ Fechar</button>
+            </div>
+            <div id="lista-carrinho-visual">
+                <p class="carrinho-vazio">Vazio</p>
+            </div>
+        </aside>
+    </div>
+
+    <button id="btn-carrinho-flutuante">
+        🛒 <span id="contador-itens">0</span>
+    </button>
+
+    <!-- MODAL PARA IMPORTAR JSON DO CUPOM NA LISTA GERADA -->
+    <div id="modal-importar-cupom" class="modal-cupom-backdrop" aria-hidden="true">
+        <div class="modal-cupom-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h3 style="margin:0;">🧾 Registrar Cupom Fiscal na Lista</h3>
+                <button type="button" id="btn-fechar-modal-cupom" class="btn-alerta-secundario">✖ Fechar</button>
+            </div>
+
+            <label style="font-size:12px;color:#94a3b8;">
+                Lista de destino:
+                <select id="select-lista-cupom" style="margin-top:4px;"></select>
+            </label>
+
+            <label style="font-size:12px;color:#94a3b8;">
+                Upload de arquivo .json:
+                <input type="file" id="input-arquivo-cupom" accept=".json,application/json,text/plain" style="margin-top:4px;" />
+            </label>
+
+            <label style="font-size:12px;color:#94a3b8;">
+                Ou cole o JSON gerado pela IA da foto do cupom:
+                <textarea id="textarea-json-cupom" style="margin-top:4px;" placeholder='{"mercado":"...","data_compra":"2026-12-04","itens":[{"nome_original":"ARROZ 5KG","nome_limpo":"Arroz 5kg","quantidade":1,"unidade":"un","valor_unitario":24.90,"valor_total":24.90}]}'></textarea>
+            </label>
+
+            <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+                <button type="button" id="btn-enviar-json-cupom" class="btn-alerta-cupom">Salvar e Conciliar na Lista</button>
+            </div>
+            <div id="status-modal-cupom" style="font-size:13px;"></div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="botoes-rodape">
+            <button id="btn-modo-edicao" class="btn-secundario">⚙️ Editar Itens</button>
+            <button id="btn-finalizar">📋 Finalizar e Enviar Lista</button>
+        </div>
+    </footer>
+
+    <script src="app.js?v=6"></script>
+</body>
+</html>

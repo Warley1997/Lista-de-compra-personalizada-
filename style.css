@@ -1,0 +1,463 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #f5f7fb;
+    color: #333;
+    padding-bottom: 110px; /* Ajustado para comportar o rodapé ligeiramente maior */
+}
+
+header {
+    background-color: #2e7d32;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+/* Estilo do botão de ir ao histórico no Header */
+.barra-atalhos-header {
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 12px;
+    margin-top: 10px;
+    max-width: 100%;
+}
+
+.barra-atalhos-header .btn-ir-historico {
+    margin-top: 0;
+    width: 100%;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: white;
+    color: #2e7d32;
+    border: 1px solid #2e7d32;
+    border-radius: 20px;
+    padding: 6px 15px;
+    font-size: 11px;
+    font-weight: bold;
+    text-decoration: none;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s;
+}
+
+.barra-atalhos-header .btn-ir-historico:hover {
+    background-color: #e8f5e9;
+    transform: scale(1.03);
+}
+
+@media screen and (max-width: 480px) {
+    .barra-atalhos-header {
+        grid-auto-flow: row;
+    }
+}
+
+.btn-ir-historico:hover {
+    background-color: #e8f5e9;
+    transform: scale(1.05);
+}
+
+.layout-container {
+    display: flex;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 10px;
+    gap: 15px;
+}
+
+#container-geral {
+    flex: 3; 
+}
+
+.secao-categoria {
+    padding: 10px 0 15px 0;
+}
+
+/* Alinhamento do cabeçalho da categoria com o botão 'Novo' */
+.header-categoria {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.secao-categoria h2 {
+    font-size: 14px;
+    color: #2e7d32;
+    border-left: 4px solid #2e7d32;
+    padding-left: 8px;
+    text-transform: uppercase;
+}
+
+/* Botão "➕ Novo" no topo da categoria */
+.btn-add-produto-topo {
+    background-color: #2e7d32;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    transition: background 0.2s;
+}
+
+.btn-add-produto-topo:hover {
+    background-color: #1b5e20;
+}
+
+.grid-produtos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); 
+    gap: 8px;
+}
+
+/* --- Ajuste Fino nos Cards de Produtos --- */
+.card-produto {
+    background: white;
+    border-radius: 8px;
+    padding: 10px 6px; 
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    border: 2px solid transparent;
+    transition: all 0.15s;
+    cursor: pointer;
+    aspect-ratio: 1 / 1; 
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; 
+    align-items: center;
+    position: relative;
+    overflow: hidden; 
+}
+
+.card-produto.selecionado {
+    border-color: #2e7d32;
+    background-color: #e8f5e9;
+    transform: scale(0.95);
+}
+
+/* Ajuste no Emoji para manter o mesmo alinhamento das fotos */
+.emoji-produto {
+    font-size: 26px;
+    margin-top: auto;
+    margin-bottom: auto;
+}
+
+/* Ajuste no Texto para que ele fique sempre na base do card */
+.card-produto h3 {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #444;
+    width: 100%;
+    margin-top: auto; 
+}
+
+/* --- Estilo Base do Carrinho (Computador) --- */
+.coluna-carrinho {
+    flex: 1; 
+    min-width: 260px;
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    align-self: flex-start;
+    position: sticky;
+    top: 15px;
+    max-height: 75vh;
+    display: flex;
+    flex-direction: column;
+    z-index: 99;
+}
+
+.carrinho-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #f0f0f0;
+    margin-bottom: 10px;
+}
+
+.coluna-carrinho h2 {
+    font-size: 14px;
+    color: #333;
+}
+
+#btn-fechar-carrinho {
+    display: none; /* Escondido no PC */
+    background: none;
+    border: none;
+    color: #c62828;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#lista-carrinho-visual {
+    overflow-y: auto;
+    flex: 1;
+}
+
+.carrinho-vazio {
+    color: #999;
+    font-style: italic;
+    font-size: 12px;
+    text-align: center;
+    margin-top: 15px;
+}
+
+.item-carrinho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px;
+    border-bottom: 1px solid #fcfcfc;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    margin-bottom: 4px;
+    background-color: #fafafa;
+}
+
+.item-carrinho:hover {
+    background-color: #ffebee;
+    color: #c62828;
+}
+
+.item-carrinho-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-remover-item {
+    font-size: 10px;
+    color: #aaa;
+}
+
+/* --- Botão Flutuante --- */
+#btn-carrinho-flutuante {
+    display: none; /* Escondido no PC */
+    position: fixed;
+    bottom: 110px;
+    right: 20px;
+    background-color: #2e7d32;
+    color: white;
+    border: none;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    font-size: 24px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    cursor: pointer;
+    z-index: 98;
+    align-items: center;
+    justify-content: center;
+}
+
+#contador-itens {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: #d32f2f;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid white;
+}
+
+/* --- Rodapé com dois Botões --- */
+footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 15px;
+    background: white;
+    box-shadow: 0 -4px 10px rgba(0,0,0,0.05);
+    z-index: 10;
+}
+
+.botoes-rodape {
+    display: flex;
+    gap: 10px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+#btn-finalizar {
+    flex: 2;
+    background-color: #2e7d32;
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-secundario {
+    flex: 1;
+    background-color: #f5f5f5;
+    color: #444;
+    border: 1px solid #ccc;
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-secundario.ativo {
+    background-color: #f57c00;
+    color: white;
+    border-color: #e65100;
+}
+
+/* --- Efeitos Visuais do Modo Edição Ativo --- */
+.modo-edicao-tela .card-produto {
+    border: 2px dashed #f57c00;
+    animation: shakeEffect 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes shakeEffect {
+    0% { transform: rotate(-0.5deg); }
+    100% { transform: rotate(0.5deg); }
+}
+
+/* Container de botões flutuantes dentro do Card em modo edição */
+.botoes-edicao-card {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    display: flex;
+    gap: 4px;
+    z-index: 15;
+}
+
+/* Estilo do botão flutuante de alteração em cada card */
+.btn-upload-foto input[type="file"] {
+    display: none;
+}
+
+.btn-upload-foto {
+    background: #f57c00;
+    color: white;
+    border: 1px solid #e65100;
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+/* Botão de excluir produto */
+.btn-excluir-produto {
+    background: #d32f2f;
+    color: white;
+    border: 1px solid #b71c1c;
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.btn-excluir-produto:hover, .btn-upload-foto:hover {
+    transform: scale(1.1);
+    transition: all 0.2s;
+}
+
+.animate-pop {
+    animation: popEffect 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popEffect {
+    0% { transform: scale(0); }
+    100% { transform: scale(1); }
+}
+
+/* --- Controle da Imagem Carregada (Celular e Computador) --- */
+.foto-produto-carregada {
+    width: 100%;             
+    height: 50px;            
+    max-width: 55px;         
+    object-fit: contain;     
+    margin-top: auto;        
+    margin-bottom: auto;     
+    border-radius: 4px;
+}
+
+.foto-carrinho-mini {
+    width: 20px;
+    height: 20px;
+    object-fit: cover;
+    border-radius: 3px;
+    border: 1px solid #ccc;
+}
+
+/* === REGRAS EXCLUSIVAS PARA CELULAR === */
+@media screen and (max-width: 768px) {
+    .layout-container {
+        display: block; 
+    }
+
+    #container-geral {
+        width: 100%; 
+    }
+
+    .grid-produtos {
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); 
+    }
+
+    #btn-carrinho-flutuante {
+        display: flex !important; 
+    }
+
+    #btn-fechar-carrinho {
+        display: block !important;
+    }
+
+    .coluna-carrinho {
+        display: none !important; 
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        max-height: 100vh;
+        background: white;
+        border-radius: 0;
+        padding: 20px;
+        box-shadow: none;
+        z-index: 9999;
+    }
+
+    .coluna-carrinho.aberto {
+        display: flex !important;
+    }
+}
